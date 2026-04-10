@@ -1,51 +1,24 @@
 import java.util.*;
 
-public class Main{
-
-    // Inventory: product → stock count
+public class Main {
     static HashMap<String, Integer> inventory = new HashMap<>();
+    static LinkedHashMap<Integer, String> waitingList = new LinkedHashMap<>();
 
-    // Waiting list: product → queue of userIds
-    static HashMap<String, Queue<Integer>> waitingList = new HashMap<>();
-
-    // Check stock
-    public static String checkStock(String product) {
-        int stock = inventory.getOrDefault(product, 0);
-        return product + " → " + stock + " units available";
-    }
-
-    // Purchase item
-    public synchronized static String purchaseItem(String product, int userId) {
-
-        int stock = inventory.getOrDefault(product, 0);
-
+    public static synchronized void purchaseItem(String productId, int userId) {
+        int stock = inventory.getOrDefault(productId, 0);
         if (stock > 0) {
-            inventory.put(product, stock - 1);
-            return "User " + userId + " → Purchase Success, remaining: " + (stock - 1);
+            inventory.put(productId, stock - 1);
+            System.out.println("User " + userId + " purchased " + productId + ". Stock: " + (stock - 1));
         } else {
-            waitingList.putIfAbsent(product, new LinkedList<>());
-            waitingList.get(product).add(userId);
-
-            int position = waitingList.get(product).size();
-            return "User " + userId + " → Added to waiting list, position #" + position;
+            waitingList.put(userId, productId);
+            System.out.println("User " + userId + " added to waiting list for " + productId);
         }
     }
 
     public static void main(String[] args) {
-
-        // Initial stock
-        inventory.put("IPHONE15_256GB", 3);
-
-        // Check stock
-        System.out.println(checkStock("IPHONE15_256GB"));
-
-        // Purchase requests
-        System.out.println(purchaseItem("IPHONE15_256GB", 101));
-        System.out.println(purchaseItem("IPHONE15_256GB", 102));
-        System.out.println(purchaseItem("IPHONE15_256GB", 103));
-
-        // Stock finished → waiting list
-        System.out.println(purchaseItem("IPHONE15_256GB", 104));
-        System.out.println(purchaseItem("IPHONE15_256GB", 105));
+        inventory.put("IPHONE15", 2);
+        purchaseItem("IPHONE15", 101);
+        purchaseItem("IPHONE15", 102);
+        purchaseItem("IPHONE15", 103); // Should go to waiting list
     }
 }
