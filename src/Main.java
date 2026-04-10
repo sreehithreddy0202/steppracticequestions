@@ -1,15 +1,19 @@
 import java.util.*;
 
 public class Main {
-    static HashMap<String, Integer> history = new HashMap<>();
+    static String[] spots = new String[10];
 
-    public static void addSearch(String query) {
-        history.put(query, history.getOrDefault(query, 0) + 1);
-        System.out.println("Query: " + query + " | Count: " + history.get(query));
+    public static void park(String plate) {
+        int hash = Math.abs(plate.hashCode() % 10);
+        while (spots[hash] != null) {
+            hash = (hash + 1) % 10;
+        }
+        spots[hash] = plate;
+        System.out.println("Car " + plate + " parked at spot " + hash);
     }
 
     public static void main(String[] args) {
-        addSearch("java");
-        addSearch("java");
+        park("ABC-123");
+        park("XYZ-789");
     }
 }
