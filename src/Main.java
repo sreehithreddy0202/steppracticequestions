@@ -1,23 +1,29 @@
 import java.util.*;
 
-// Week 4: Account ID Lookup in Transaction Logs (Binary Search)
+// Week 4: Risk Threshold Binary Lookup (Floor and Ceiling)
 public class Main {
-    public static int binarySearch(String[] arr, String target) {
+    public static void findFloorCeiling(int[] arr, int target) {
+        int floor = -1, ceiling = -1;
         int low = 0, high = arr.length - 1;
+
         while (low <= high) {
             int mid = low + (high - low) / 2;
-            int res = target.compareTo(arr[mid]);
-            if (res == 0) return mid;
-            if (res > 0) low = mid + 1;
-            else high = mid - 1;
+            if (arr[mid] == target) {
+                floor = ceiling = arr[mid];
+                break;
+            } else if (arr[mid] < target) {
+                floor = arr[mid];
+                low = mid + 1;
+            } else {
+                ceiling = arr[mid];
+                high = mid - 1;
+            }
         }
-        return -1;
+        System.out.println("Target: " + target + " -> Floor: " + floor + ", Ceiling: " + ceiling);
     }
 
     public static void main(String[] args) {
-        String[] logs = {"accA", "accB", "accB", "accC"};
-        Arrays.sort(logs); // Binary search requires sorted input
-        int index = binarySearch(logs, "accB");
-        System.out.println("First occurrence of accB found at index: " + index);
+        int[] risks = {10, 25, 50, 100};
+        findFloorCeiling(risks, 30);
     }
 }
