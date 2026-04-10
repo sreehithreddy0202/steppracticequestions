@@ -1,28 +1,31 @@
 import java.util.*;
 
-// Week 3: Historical Trade Volume Analysis (Merge Sort)
+// Week 4: Portfolio Return Sorting (Quick Sort)
 public class Main {
-    public static void mergeSort(int[] arr, int l, int r) {
-        if (l < r) {
-            int m = l + (r - l) / 2;
-            mergeSort(arr, l, m);
-            mergeSort(arr, m + 1, r);
-            merge(arr, l, m, r);
+    public static void quickSort(double[] arr, int low, int high) {
+        if (low < high) {
+            int pi = partition(arr, low, high);
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
         }
     }
 
-    private static void merge(int[] arr, int l, int m, int r) {
-        int[] L = Arrays.copyOfRange(arr, l, m + 1);
-        int[] R = Arrays.copyOfRange(arr, m + 1, r + 1);
-        int i = 0, j = 0, k = l;
-        while (i < L.length && j < R.length) arr[k++] = (L[i] <= R[j]) ? L[i++] : R[j++];
-        while (i < L.length) arr[k++] = L[i++];
-        while (j < R.length) arr[k++] = R[j++];
+    private static int partition(double[] arr, int low, int high) {
+        double pivot = arr[high];
+        int i = (low - 1);
+        for (int j = low; j < high; j++) {
+            if (arr[j] > pivot) { // Sort Descending
+                i++;
+                double temp = arr[i]; arr[i] = arr[j]; arr[j] = temp;
+            }
+        }
+        double temp = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = temp;
+        return i + 1;
     }
 
     public static void main(String[] args) {
-        int[] volumes = {500, 100, 300};
-        mergeSort(volumes, 0, volumes.length - 1);
-        System.out.println("Merge Sorted Volumes: " + Arrays.toString(volumes));
+        double[] returns = {12.0, 8.0, 15.0};
+        quickSort(returns, 0, returns.length - 1);
+        System.out.println("Portfolio Returns (QuickSort Desc): " + Arrays.toString(returns));
     }
 }
