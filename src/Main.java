@@ -1,24 +1,27 @@
 import java.util.*;
 
 public class Main {
-    static HashMap<String, Integer> inventory = new HashMap<>();
-    static LinkedHashMap<Integer, String> waitingList = new LinkedHashMap<>();
+    static class DNSEntry {
+        String ip; long expiry;
+        DNSEntry(String ip, int ttl) {
+            this.ip = ip;
+            this.expiry = System.currentTimeMillis() + (ttl * 1000);
+        }
+    }
+    static HashMap<String, DNSEntry> dnsCache = new HashMap<>();
 
-    public static synchronized void purchaseItem(String productId, int userId) {
-        int stock = inventory.getOrDefault(productId, 0);
-        if (stock > 0) {
-            inventory.put(productId, stock - 1);
-            System.out.println("User " + userId + " purchased " + productId + ". Stock: " + (stock - 1));
+    public static void resolve(String domain) {
+        DNSEntry entry = dnsCache.get(domain);
+        if (entry != null && System.currentTimeMillis() < entry.expiry) {
+            System.out.println("Cache HIT: " + entry.ip);
         } else {
-            waitingList.put(userId, productId);
-            System.out.println("User " + userId + " added to waiting list for " + productId);
+            System.out.println("Cache MISS. Querying Upstream...");
+            dnsCache.put(domain, new DNSEntry("8.8.8.8", 5));
         }
     }
 
     public static void main(String[] args) {
-        inventory.put("IPHONE15", 2);
-        purchaseItem("IPHONE15", 101);
-        purchaseItem("IPHONE15", 102);
-        purchaseItem("IPHONE15", 103); // Should go to waiting list
+        resolve("google.com");
+        resolve("google.com");
     }
 }
