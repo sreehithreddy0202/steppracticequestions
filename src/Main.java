@@ -1,27 +1,17 @@
 import java.util.*;
 
 public class Main {
-    static class DNSEntry {
-        String ip; long expiry;
-        DNSEntry(String ip, int ttl) {
-            this.ip = ip;
-            this.expiry = System.currentTimeMillis() + (ttl * 1000);
-        }
-    }
-    static HashMap<String, DNSEntry> dnsCache = new HashMap<>();
+    public static void analyze(String doc1, String doc2) {
+        Set<String> set1 = new HashSet<>(Arrays.asList(doc1.toLowerCase().split(" ")));
+        Set<String> set2 = new HashSet<>(Arrays.asList(doc2.toLowerCase().split(" ")));
 
-    public static void resolve(String domain) {
-        DNSEntry entry = dnsCache.get(domain);
-        if (entry != null && System.currentTimeMillis() < entry.expiry) {
-            System.out.println("Cache HIT: " + entry.ip);
-        } else {
-            System.out.println("Cache MISS. Querying Upstream...");
-            dnsCache.put(domain, new DNSEntry("8.8.8.8", 5));
-        }
+        long matches = set1.stream().filter(set2::contains).count();
+        double similarity = (double) matches / set1.size() * 100;
+
+        System.out.println("Similarity Score: " + similarity + "%");
     }
 
     public static void main(String[] args) {
-        resolve("google.com");
-        resolve("google.com");
+        analyze("Java is a programming language", "Java is a language for coding");
     }
 }
