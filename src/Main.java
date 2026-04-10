@@ -1,32 +1,29 @@
 import java.util.*;
 
-// Week 3: Transaction Fee Sorting
+// Week 3: Client Risk Score Ranking
 public class Main {
-    static class Transaction {
-        String id; double fee; String ts;
-        Transaction(String id, double fee, String ts) { this.id = id; this.fee = fee; this.ts = ts; }
-        public String toString() { return id + ":" + fee + "@" + ts; }
+    static class Client {
+        String name; int riskScore;
+        Client(String name, int score) { this.name = name; this.riskScore = score; }
+        @Override
+        public String toString() { return name + "(" + riskScore + ")"; }
     }
 
-    public static void bubbleSort(List<Transaction> txns) {
-        int n = txns.size();
-        for (int i = 0; i < n - 1; i++) {
-            for (int j = 0; j < n - i - 1; j++) {
-                if (txns.get(j).fee > txns.get(j + 1).fee) {
-                    Collections.swap(txns, j, j + 1);
-                }
+    public static void insertionSortDesc(Client[] arr) {
+        for (int i = 1; i < arr.length; i++) {
+            Client key = arr[i];
+            int j = i - 1;
+            while (j >= 0 && arr[j].riskScore < key.riskScore) {
+                arr[j + 1] = arr[j];
+                j--;
             }
+            arr[j + 1] = key;
         }
     }
 
     public static void main(String[] args) {
-        List<Transaction> txns = new ArrayList<>();
-        txns.add(new Transaction("id1", 10.5, "10:00"));
-        txns.add(new Transaction("id2", 25.0, "09:30"));
-        txns.add(new Transaction("id3", 5.0, "10:15"));
-
-        bubbleSort(txns);
-        System.out.println("Sorted: " + txns);
-        txns.stream().filter(t -> t.fee > 50).forEach(t -> System.out.println("Outlier: " + t));
+        Client[] clients = { new Client("C", 80), new Client("A", 20), new Client("B", 50) };
+        insertionSortDesc(clients);
+        System.out.println("Top Risks (Desc): " + Arrays.toString(clients));
     }
 }
